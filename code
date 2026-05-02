@@ -1,0 +1,143 @@
+1st and 5th IPC PIPE
+from multiprocessing import Process, Pipe
+
+def child_process(conn):
+    print("[Child] Waiting for message...")
+    
+    # receive from parent
+    msg = conn.recv()
+    print("[Child] Received:", msg)
+
+    # send reply
+    reply = msg.upper() + " (from child)"
+    conn.send(reply)
+
+if __name__ == "__main__":
+    parent_conn, child_conn = Pipe()
+
+    # start child process
+    p = Process(target=child_process, args=(child_conn,))
+    p.start()
+
+    # parent sends a message
+    parent_conn.send("hello child")
+    print("[Parent] Sent: hello child")
+
+    # parent receives reply
+    print("[Parent] Received:", parent_conn.recv())
+  
+2ND FLASK
+  from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route('/greet', methods=['GET'])
+def greet():
+    name = request.args.get('name', 'Student')
+    return jsonify({"message": f"Hello {name}, welcome to REST API!"})
+
+if __name__ == '__main__':
+    app.run(debug=True)
+  execution:pip install flask
+python file.py
+  3rd soap
+HelloService.java
+  
+import javax.jws.WebService;
+import javax.jws.WebMethod;
+
+@WebService(targetNamespace = "http://soapdemo/")
+public class HelloService {
+
+    @WebMethod
+    public String sayHello(String name) {
+        return "Hello " + name + ", welcome to SOAP Web Service!";
+    }
+}
+
+  
+    p.join()
+HelloPublisher.py
+import javax.xml.ws.Endpoint;
+
+public class HelloPublisher {
+    public static void main(String[] args) {
+        String url = "http://localhost:8080/hello";
+        Endpoint.publish(url, new HelloService());
+        System.out.println("SOAP Service running at: " + url + "?wsdl");
+    }
+}
+6th - IPC QUEUE
+  from multiprocessing import Process, Queue
+import time
+
+def worker(wid, tq, rq):
+    for task in iter(tq.get, None):   # loop until None
+        print(f"[Worker {wid}] Processing task: {task}")
+        time.sleep(1)
+        rq.put(f"Task {task} processed by worker {wid}")
+    print(f"[Worker {wid}] Exiting.")
+
+
+if __name__ == "__main__":
+    tq, rq = Queue(), Queue()
+
+    workers = [Process(target=worker, args=(i, tq, rq)) for i in range(3)]
+
+    for w in workers:
+        w.start()
+
+    # Add tasks
+    for i in range(5):
+        tq.put(i)
+
+    # Stop workers
+    for _ in workers:
+        tq.put(None)
+
+    # Get results
+    for _ in range(5):
+        print("[Parent] Result:", rq.get())
+
+    for w in workers:
+        w.join()
+
+    print("[Parent] All workers finished.")
+  8th IPC ZERO
+publisher.py
+  import zmq
+import time
+
+context = zmq.Context()
+socket = context.socket(zmq.PUB)
+
+# bind to a port so subscribers can connect
+socket.bind("tcp://127.0.0.1:5555")
+
+messages = ["Hello", "ZeroMQ Pub-Sub Example", "Bye"]
+
+while True:
+    for msg in messages:
+        print("Sending:", msg)
+        socket.send_string(msg)
+        time.sleep(1)
+  
+subscriber.py
+  import zmq
+
+context = zmq.Context()
+socket = context.socket(zmq.SUB)
+
+# connect to publisher
+socket.connect("tcp://127.0.0.1:5555")
+
+# subscribe to all messages
+socket.setsockopt_string(zmq.SUBSCRIBE, "")
+
+print("Subscriber ready...")
+
+while True:
+    message = socket.recv_string()
+    print("Received:", message)
+execution : pip install pyzmq
+first run the subscriber and then publisher
